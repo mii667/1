@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>私って追う女？完全診断</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* タップ時のハイライト除去・タッチ操作最適化 */
+    button {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background: linear-gradient(135deg, #fff0f5 0%, #fce4ec 50%, #f8bbd0 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    /* ヘッダー */
+    .header {
+      text-align: center;
+      padding: 40px 20px 30px;
+    }
+
+    .header .label {
+      display: inline-block;
+      background: linear-gradient(90deg, #f48fb1, #f06292);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 5px 16px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 900;
+      color: #c2185b;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .header h1 span {
+      font-size: 36px;
+      display: block;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #888;
+      line-height: 1.8;
+    }
+
+    /* プログレスバー */
+    .progress-wrap {
+      background: white;
+      border-radius: 20px;
+      padding: 16px 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(244,143,177,0.2);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #fce4ec;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f48fb1, #e91e8c);
+      border-radius: 10px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+
+    /* 質問カード */
+    .question-card {
+      background: white;
+      border-radius: 20px;
+      padding: 28px 24px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 16px rgba(244,143,177,0.15);
+      border-left: 4px solid #f48fb1;
+      transition: all 0.3s ease;
+    }
+
+    .question-card.answered {
+      border-left-color: #e91e8c;
+      background: linear-gradient(135deg, #fff 0%, #fff5f8 100%);
+    }
+
+    .question-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f06292;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .question-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: #333;
+      line-height: 1.7;
+      margin-bottom: 18px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-yes, .btn-no {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: white;
+    }
+
+    .btn-yes {
+      border-color: #f48fb1;
+      color: #e91e8c;
+    }
+
+    .btn-yes:hover, .btn-yes.active {
+      background: linear-gradient(135deg, #f48fb1, #e91e8c);
+      color: white;
+      border-color: #e91e8c;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(233,30,140,0.3);
+    }
+
+    .btn-no {
+      border-color: #ddd;
+      color: #999;
+    }
+
+    .btn-no:hover, .btn-no.active {
+      background: #f5f5f5;
+      color: #555;
+      border-color: #bbb;
+      transform: translateY(-1px);
+    }
+
+    /* 判定ボタン */
+    .submit-wrap {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #f48fb1, #e91e8c);
+      color: white;
+      border: none;
+      padding: 18px 60px;
+      font-size: 17px;
+      font-weight: 900;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(233,30,140,0.35);
+      transition: all 0.3s ease;
+      letter-spacing: 1px;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(233,30,140,0.4);
+    }
+
+    .submit-btn:disabled {
+      background: #ddd;
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .submit-note {
+      font-size: 12px;
+      color: #bbb;
+      margin-top: 10px;
+    }
+
+    /* 結果エリア */
+    #result {
+      display: none;
+    }
+
+    .result-card {
+      background: white;
+      border-radius: 24px;
+      padding: 40px 28px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(233,30,140,0.2);
+      margin-bottom: 20px;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-score-wrap {
+      margin-bottom: 28px;
+    }
+
+    .result-score {
+      font-size: 72px;
+      font-weight: 900;
+      color: #e91e8c;
+      line-height: 1;
+    }
+
+    .result-score span {
+      font-size: 20px;
+    }
+
+    .score-bar-wrap {
+      margin: 16px auto;
+      max-width: 320px;
+    }
+
+    .score-bar-bg {
+      height: 14px;
+      background: #fce4ec;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .score-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f48fb1, #e91e8c);
+      border-radius: 10px;
+      transition: width 1s ease 0.3s;
+    }
+
+    .result-type-label {
+      display: inline-block;
+      background: linear-gradient(90deg, #f48fb1, #e91e8c);
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 6px 20px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .result-type-name {
+      font-size: 26px;
+      font-weight: 900;
+      color: #c2185b;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+
+    .result-type-emoji {
+      font-size: 48px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .result-desc {
+      background: #fff5f8;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .result-desc p {
+      font-size: 14px;
+      line-height: 1.9;
+      color: #555;
+    }
+
+    .point-box {
+      background: linear-gradient(135deg, #fce4ec, #f8bbd0);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: left;
+      border-left: 4px solid #e91e8c;
+    }
+
+    .point-box .point-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e91e8c;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .point-box p {
+      font-size: 15px;
+      font-weight: 700;
+      color: #333;
+      line-height: 1.8;
+    }
+
+    .retry-btn {
+      background: white;
+      color: #e91e8c;
+      border: 2px solid #f48fb1;
+      padding: 14px 40px;
+      font-size: 14px;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-top: 10px;
+    }
+
+    .retry-btn:hover {
+      background: #fff5f8;
+    }
+
+    /* フッター */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 11px;
+      color: #bbb;
+    }
+
+    /* ===== スマホ対応 ===== */
+    @media (max-width: 480px) {
+      .container {
+        padding: 12px 12px 50px;
+      }
+
+      .header {
+        padding: 24px 8px 20px;
+      }
+
+      .header h1 {
+        font-size: 22px;
+      }
+
+      .header h1 span {
+        font-size: 28px;
+      }
+
+      .header p {
+        font-size: 12px;
+      }
+
+      .progress-wrap {
+        padding: 14px 16px;
+      }
+
+      .question-card {
+        padding: 20px 16px;
+      }
+
+      .question-text {
+        font-size: 14px;
+        margin-bottom: 14px;
+      }
+
+      .btn-yes, .btn-no {
+        padding: 14px 8px;
+        font-size: 15px;
+        min-height: 48px;
+      }
+
+      .submit-btn {
+        width: 100%;
+        padding: 16px 20px;
+        font-size: 16px;
+      }
+
+      .result-card {
+        padding: 28px 16px;
+      }
+
+      .result-score {
+        font-size: 54px;
+      }
+
+      .result-score span {
+        font-size: 17px;
+      }
+
+      .result-type-name {
+        font-size: 21px;
+      }
+
+      .result-type-emoji {
+        font-size: 40px;
+      }
+
+      .result-desc p {
+        font-size: 13px;
+      }
+
+      .point-box p {
+        font-size: 13px;
+      }
+
+      .retry-btn {
+        width: 100%;
+        padding: 14px 20px;
+      }
+
+      .intro-box {
+        padding: 16px;
+      }
+    }
+
+    /* 注意書き */
+    .intro-box {
+      background: white;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 12px rgba(244,143,177,0.15);
+    }
+
+    .intro-box p {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.9;
+    }
+
+    .intro-box .highlight {
+      color: #e91e8c;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="header">
+      <div class="label">✦ 無料診断 ✦</div>
+      <h1>
+        <span>私って追う女？</span>
+        完全レベル診断
+      </h1>
+      <p>20の質問に答えるだけで、<br>あなたの「追う女レベル」がスコアでわかる。</p>
+    </div>
+
+    <div id="quiz-section">
+
+      <div class="intro-box">
+        <p>
+          「<span class="highlight">なんで私ばっかり連絡してるんだろう…</span>」<br>
+          「<span class="highlight">好きになるといつも追いかけてしまう</span>」<br><br>
+          そう感じたことはありませんか？<br><br>
+          この診断では、あなたが今どのくらい「追う女」パターンに
+          はまっているかを可視化します。<br>
+          正直に答えることで、<strong>今すぐ変えるべき1ポイント</strong>がわかります。
+        </p>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span>回答済み <span id="answered-count">0</span> / 20問</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="questions"></div>
+
+      <div class="submit-wrap">
+        <button class="submit-btn" id="submit-btn" disabled onclick="showResult()">
+          ✨ 診断結果を見る ✨
+        </button>
+        <p class="submit-note">全20問を答えると診断できます</p>
+      </div>
+
+    </div>
+
+    <div id="result"></div>
+
+    <div class="footer">
+      © みい モテ育成 ｜ 無断転載禁止
+    </div>
+
+  </div>
+
+  <script>
+    const questions = [
+      "彼からLINEがしばらく来ないと、自分から送ってしまう",
+      "既読スルーされると、何度もスマホを確認してしまう",
+      "彼の返信が短いと「怒ってる？嫌われた？」と不安になる",
+      "彼の予定に合わせて、自分のスケジュールを変えてしまう",
+      "デートや「会いたい」という提案を、自分からすることが多い",
+      "「また誘っていいかな…」と躊躇しながらも連絡してしまう",
+      "彼が喜ぶなら、自分の本音を言わないことがある",
+      "LINEの返信は、なるべく早く返してしまう（間を置けない）",
+      "彼のSNSをこまめにチェックしている",
+      "彼が他の女性の話をすると、焦りや不安を感じる",
+      "「私のことどう思ってるんだろう」と毎日のように気になっている",
+      "彼の機嫌が悪いと、なんとか機嫌を取ろうとしてしまう",
+      "好きな人ができると、その人のことで頭がいっぱいになる",
+      "「自分より可愛い子・良い子がいたら…」と比べてしまう",
+      "彼に「好き」と言われるまで、常にドキドキ不安がある",
+      "断られても「もう一度誘ったら来てくれるかも」と思ってしまう",
+      "彼との関係を進めるために、自分が動かなきゃと思っている",
+      "彼が冷たいとき「私が何かしたのかな」と自分を責める",
+      "彼に嫌われないよう、言いたいことを我慢することがある",
+      "「もっと大切にしてほしい」と思うのに、なかなか言えない"
+    ];
+
+    const answers = new Array(20).fill(null);
+
+    const results = [
+      {
+        range: [0, 5],
+        emoji: "👑",
+        label: "タイプA",
+        name: "ほぼ追われ女",
+        desc: `あなたはすでに自分の価値をわかっている「追われる女」タイプ。感情に流されず、自分軸で動けています。彼があなたを追いたくなるのは、ある意味当然のこと。\n\nただ、スコアがほぼ0点だった人は「今は本気で好きな人がいない」状態かもしれません。好きな人ができたとき、今のスタンスを忘れずにいられるかが大切です。`,
+        point: "今のスタンスを意識的に「キープする」こと。「好きになったらつい追いたくなる」という自覚がある人は特に要注意。焦りを感じたら、3日間だけ待つ練習をしてみて。"
+      },
+      {
+        range: [6, 10],
+        emoji: "🌸",
+        label: "タイプB",
+        name: "惜しい！あと一歩タイプ",
+        desc: `追われる女まであと少し！基本的には自分を持っているけれど、好きな人ができると「ついやってしまう」ことがちらほら出てきます。\n\n感情が動くと行動が変わりがちなのが特徴。「好きになったモード」に入ったとき、いつもの自分を忘れないことが鍵になります。`,
+        point: "LINEの返信を「すぐ返す」習慣をやめること。返信を1〜2時間後にするだけで、彼の「もっと話したい」「大丈夫かな」という気持ちが自然に動き出します。"
+      },
+      {
+        range: [11, 15],
+        emoji: "🔥",
+        label: "タイプC",
+        name: "追う女予備軍タイプ",
+        desc: `無意識に追ってしまっているパターンが多めです。「自分では気づいていなかった…」という項目がいくつかあったはず。\n\n相手の反応に敏感で不安になりやすいのが特徴。頑張ることで愛されようとしてしまっている状態です。でも、気づいた今が変わるチャンス！`,
+        point: "「彼の反応で自分の価値を決めない」という意識を持つこと。彼が冷たくても、返信が遅くても、あなたの価値は何も変わらない。まずこの思考を持つだけで、行動が変わってきます。"
+      },
+      {
+        range: [16, 20],
+        emoji: "💌",
+        label: "タイプD",
+        name: "追う女　重症タイプ",
+        desc: `かなり「追う女」パターンが染み付いています。でも、正直に答えてくれたあなたはすごい。「変わりたい」と思っているから、この診断を受けたはずです。\n\n追う女になるのは「好きな人に嫌われたくない」「愛されたい」という純粋な気持ちから。その気持ちは全然悪くない。ただ、今のやり方だと逆効果になってしまっています。`,
+        point: "「自分から連絡しない日」を週に2日作ること。最初は不安で仕方ないけど、その2日間が彼を動かします。「あれ、最近連絡ないな…」と彼に思わせることがスタート。まずここから始めてみて。"
+      }
+    ];
+
+    function renderQuestions() {
+      const container = document.getElementById('questions');
+      questions.forEach((q, i) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `card-${i}`;
+        card.innerHTML = `
+          <div class="question-num">Q${String(i + 1).padStart(2, '0')}</div>
+          <div class="question-text">${q}</div>
+          <div class="btn-group">
+            <button class="btn-yes" onclick="answer(${i}, 1, this)">はい</button>
+            <button class="btn-no" onclick="answer(${i}, 0, this)">いいえ</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function answer(index, value, btn) {
+      answers[index] = value;
+
+      const card = document.getElementById(`card-${index}`);
+      card.classList.add('answered');
+
+      const btns = card.querySelectorAll('button');
+      btns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const answered = answers.filter(a => a !== null).length;
+      const pct = Math.round((answered / 20) * 100);
+
+      document.getElementById('answered-count').textContent = answered;
+      document.getElementById('progress-pct').textContent = pct + '%';
+      document.getElementById('progress-fill').style.width = pct + '%';
+
+      const btn = document.getElementById('submit-btn');
+      if (answered === 20) {
+        btn.disabled = false;
+        btn.textContent = '✨ 診断結果を見る ✨';
+      }
+    }
+
+    function showResult() {
+      const score = answers.reduce((sum, v) => sum + v, 0);
+      const resultType = results.find(r => score >= r.range[0] && score <= r.range[1]);
+
+      const scorePct = (score / 20) * 100;
+
+      const resultHTML = `
+        <div class="result-card">
+          <div class="result-score-wrap">
+            <span class="result-type-emoji">${resultType.emoji}</span>
+            <div class="result-score">${score}<span> / 20点</span></div>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg">
+                <div class="score-bar-fill" id="score-bar" style="width:0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-type-label">${resultType.label}</div>
+          <div class="result-type-name">${resultType.name}</div>
+
+          <div class="result-desc">
+            <p>${resultType.desc.replace(/\n/g, '<br>')}</p>
+          </div>
+
+          <div class="point-box">
+            <div class="point-title">📌 今すぐ変えるべき１ポイント</div>
+            <p>${resultType.point}</p>
+          </div>
+
+          <br>
+          <button class="retry-btn" onclick="retry()">もう一度診断する</button>
+        </div>
+      `;
+
+      document.getElementById('quiz-section').style.display = 'none';
+      const resultEl = document.getElementById('result');
+      resultEl.style.display = 'block';
+      resultEl.innerHTML = resultHTML;
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      setTimeout(() => {
+        document.getElementById('score-bar').style.width = scorePct + '%';
+      }, 300);
+    }
+
+    function retry() {
+      answers.fill(null);
+      document.getElementById('result').style.display = 'none';
+      document.getElementById('quiz-section').style.display = 'block';
+
+      const cards = document.querySelectorAll('.question-card');
+      cards.forEach(card => {
+        card.classList.remove('answered');
+        card.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      });
+
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderQuestions();
+  </script>
+</body>
+</html>
